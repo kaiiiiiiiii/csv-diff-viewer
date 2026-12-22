@@ -1,46 +1,44 @@
 import { Moon, Sun } from "lucide-react";
-import { Button } from "./ui/button";
-import { useTheme } from "./theme-provider";
+import type { MouseEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { useSetTheme } from "@/components/theme-provider";
 
 export function ModeToggle() {
-  const { setTheme } = useTheme();
+  const setTheme = useSetTheme();
 
-  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const isDark = document.documentElement.classList.contains("dark");
-    const nextTheme = isDark ? "light" : "dark";
+  const toggleTheme = ({ clientX: x, clientY: y }: MouseEvent) => {
+    const next = document.documentElement.classList.contains("dark")
+      ? "light"
+      : "dark";
 
-    if (!(document as any).startViewTransition) {
-      setTheme(nextTheme);
+    if (!("startViewTransition" in document)) {
+      setTheme(next);
       return;
     }
 
-    const x = event.clientX;
-    const y = event.clientY;
-    const endRadius = Math.hypot(
+    const radius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
-
-    const transition = (document as any).startViewTransition(() => {
-      setTheme(nextTheme);
-    });
-
-    transition.ready.then(() => {
-      const clipPath = [
-        `circle(0px at ${x}px ${y}px)`,
-        `circle(${endRadius}px at ${x}px ${y}px)`,
-      ];
-      document.documentElement.animate(
-        {
-          clipPath: clipPath,
-        },
-        {
-          duration: 500,
-          easing: "ease-in",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      );
-    });
+    const transition = document.startViewTransition(() => setTheme(next));
+    // Rejects when the transition is skipped; the theme changes regardless
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${radius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 500,
+            easing: "ease-in",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => undefined);
   };
 
   return (

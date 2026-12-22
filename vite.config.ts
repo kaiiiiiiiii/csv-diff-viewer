@@ -1,58 +1,30 @@
-import { defineConfig } from "vite";
-import { devtools } from "@tanstack/devtools-vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
-import { nitro } from "nitro/vite";
-import wasm from "vite-plugin-wasm";
-// import topLevelAwait from 'vite-plugin-top-level-await'
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
-const config = defineConfig({
+// SharedArrayBuffer, needed for multi-threaded WASM, requires cross-origin
+// isolation. In production public/coi-serviceworker.js sets the same headers.
+const headers = {
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "require-corp",
+  "Cross-Origin-Resource-Policy": "same-origin",
+};
+
+export default defineConfig({
   base: "/csv-diff-viewer/",
   plugins: [
-    wasm(),
-    // topLevelAwait(),
-    devtools(),
-    nitro(),
-    tailwindcss(),
-    tanstackStart({
-      prerender: {
-        enabled: true,
-        crawlLinks: false,
-      },
-    }),
-    viteReact(),
+    react(),
     babel({ presets: [reactCompilerPreset()] }),
+    tailwindcss(),
   ],
-  // native path aliases (tsconfig `paths`)
   resolve: { tsconfigPaths: true },
-  optimizeDeps: {
-    exclude: ["src-wasm/pkg/csv_diff_wasm_bg.wasm"],
-  },
-  // Enable SharedArrayBuffer support for multi-threaded WASM (wasm-bindgen-rayon).
-  // COEP is require-corp everywhere: the app loads no cross-origin subresources.
-  server: {
-    headers: {
-      "Cross-Origin-Opener-Policy": "same-origin",
-      "Cross-Origin-Embedder-Policy": "require-corp",
-      "Cross-Origin-Resource-Policy": "same-origin",
-    },
-  },
-  preview: {
-    headers: {
-      "Cross-Origin-Opener-Policy": "same-origin",
-      "Cross-Origin-Embedder-Policy": "require-corp",
-      "Cross-Origin-Resource-Policy": "same-origin",
-    },
-  },
-  build: {
-    cssCodeSplit: true,
-    modulePreload: { polyfill: false },
-  },
-  worker: {
-    format: "es",
+  server: { port: 3000, headers },
+  preview: { headers },
+  worker: { format: "es" },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });
-
-export default config;

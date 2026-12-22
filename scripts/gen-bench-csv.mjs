@@ -23,12 +23,80 @@ const prng = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-const FIRST = ["John", "Jane", "Alice", "Bob", "Eve", "Frank", "Grace", "Henry", "Ivy", "Jack", "Karen", "Liam", "Mia", "Noah", "Olivia", "Paul"];
-const LAST = ["Doe", "Smith", "Brown", "Wilson", "Lee", "Kim", "Chen", "Miller", "Davis", "White", "Garcia", "Martin", "Lopez", "Clark"];
-const DEPT = ["Engineering", "Design", "Sales", "Marketing", "Finance", "HR", "Customer Service", "Legal"];
-const CITY = ["Berlin", "Paris", "London", "New York", "Tokyo", "Sydney", "Toronto", "Madrid"];
+const FIRST = [
+  "John",
+  "Jane",
+  "Alice",
+  "Bob",
+  "Eve",
+  "Frank",
+  "Grace",
+  "Henry",
+  "Ivy",
+  "Jack",
+  "Karen",
+  "Liam",
+  "Mia",
+  "Noah",
+  "Olivia",
+  "Paul",
+];
+const LAST = [
+  "Doe",
+  "Smith",
+  "Brown",
+  "Wilson",
+  "Lee",
+  "Kim",
+  "Chen",
+  "Miller",
+  "Davis",
+  "White",
+  "Garcia",
+  "Martin",
+  "Lopez",
+  "Clark",
+];
+const DEPT = [
+  "Engineering",
+  "Design",
+  "Sales",
+  "Marketing",
+  "Finance",
+  "HR",
+  "Customer Service",
+  "Legal",
+];
+const CITY = [
+  "Berlin",
+  "Paris",
+  "London",
+  "New York",
+  "Tokyo",
+  "Sydney",
+  "Toronto",
+  "Madrid",
+];
 const STATUS = ["active", "inactive", "pending", "suspended"];
-const WORDS = ["lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed", "do", "eiusmod", "tempor", "incididunt", "ut", "labore", "magna", "aliqua"];
+const WORDS = [
+  "lorem",
+  "ipsum",
+  "dolor",
+  "sit",
+  "amet",
+  "consectetur",
+  "adipiscing",
+  "elit",
+  "sed",
+  "do",
+  "eiusmod",
+  "tempor",
+  "incididunt",
+  "ut",
+  "labore",
+  "magna",
+  "aliqua",
+];
 
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const HEADER =
@@ -46,9 +114,18 @@ const makeRow = (id, r) => {
     .toISOString()
     .slice(0, 10);
   return [
-    id, f, l, `${f}.${l}${id}@example.com`.toLowerCase(), pick(r, DEPT), pick(r, CITY),
-    pick(r, STATUS), 30000 + Math.floor(r() * 120000), (r() * 100).toFixed(2), d,
-    r() < 0.8 ? "true" : "false", notes,
+    id,
+    f,
+    l,
+    `${f}.${l}${id}@example.com`.toLowerCase(),
+    pick(r, DEPT),
+    pick(r, CITY),
+    pick(r, STATUS),
+    30000 + Math.floor(r() * 120000),
+    (r() * 100).toFixed(2),
+    d,
+    r() < 0.8 ? "true" : "false",
+    notes,
   ];
 };
 
